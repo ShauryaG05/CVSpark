@@ -10,7 +10,7 @@ const authRoute = require("./src/routes/auth")
 //Rules
 app.use(express.urlencoded({extended:true}))
 app.use(express.json())
-app.use("/auth",authRoute)
+app.use("/api/auth",authRoute)
 
 //Function Callling
 connectToDB()
