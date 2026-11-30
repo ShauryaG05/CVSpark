@@ -1,8 +1,8 @@
 const express = require("express")
 const jwt = require("jsonwebtoken")
-const route = express.Router() 
-
+const route = express.Router()
 const authController = require("../controllers/auth.controller")
+const authUser = require("../middleware/auth.middleware")
 
 /**
  * @name login Api
@@ -19,12 +19,21 @@ route.post("/login", authController.loginUserController )
  */
 route.post("/register",authController.registeruserController)
 
-route.post("/forgott",(req,res)=>{
-    
-})
 
-route.get("/logout",(req,res)=>{
-    console.log("Processing Logout")
-})
+/**
+ * @route GET /api/auth/logout
+ * @description clear token from user cookie
+ * @access public
+ */
+route.get("/logout",authController.logoutuserController)
+
+
+/**
+ * @route GET /api/auth/getme
+ * @description get the infomation about the user asking for details
+ * @access private
+ */
+
+route.get("/getme",authController,authController)
 
 module.exports = route;
