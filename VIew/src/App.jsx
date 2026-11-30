@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route} from "react-router-dom"
 
-import Homepage from "./pages/homepage"
+import Register from "./features/Auth/pages/Register"
+import Login from "./features/Auth/pages/Login"
 
 function App(){
 
@@ -8,10 +9,12 @@ function App(){
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element= <Homepage/> ></Route>
-
+          <Route path="/auth/signup" element= <Register/> />
+          <Route path="/auth/login" element= <Login/> />
         </Routes>
       </BrowserRouter>
     </>
   )
 }
+
+export default App;
