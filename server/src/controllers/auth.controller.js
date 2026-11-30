@@ -2,6 +2,9 @@ const userModel = require("../models/user.model")
 const bcrypt = require("bcrypt")
 require("dotenv").config()
 const jwt = require("jsonwebtoken")
+const cookieParser = require("cookie-parser")
+const blacklistTokenModel = require("../models/blacklist.model")
+const mongoose = require("mongoose")
 /**
  * @name registeruserController
  * @access public
@@ -19,7 +22,7 @@ async function registeruserController(req, res) {
         })
     }
 
-    const isUserAlreadyExist = await userModel.findone({ $or: [{ username }, { email }] })
+    const isUserAlreadyExist = await userModel.findOne({ $or: [{ username }, { email }] })
 
     if (isUserAlreadyExist) {
         if (isUserAlreadyExist.username) {
@@ -33,13 +36,12 @@ async function registeruserController(req, res) {
             message: "Account already exists with this email address or username"
         })
     }
-
     const hashed_password = await bcrypt.hash(password, 10)
-
+    
     const user = await userModel.create({
         username,
         email,
-        hashed_password
+        password: hashed_password
     })
 
     // created the user 
@@ -64,7 +66,7 @@ async function loginUserController(req, res) {
 
     const { email, password } = req.body
 
-    const user = await userModel.findone({ email })
+    const user = await userModel.findOne({ email })
 
     if (!user) {
         return res.status(400).json({
@@ -92,5 +94,48 @@ async function loginUserController(req, res) {
     })
 }
 
+async function logoutuserController(){
 
-module.exports = { registeruserController, loginUserController }
+    const { token } = req.cookie.token 
+
+    if(token){
+        await blacklistTokenModel.create({ token })
+    }
+
+    res.clearCookie("token").status(200).json({
+        status: "success",
+        message:"user logged out successfully"
+    })
+}
+
+/**
+ * 
+ * @name getMeController
+ * @description provides the information about the logged in user to the system 
+ * @access private
+ */
+
+async function getMeController(req,res){
+
+    const user = await userModel.findById(req.user.id)
+
+    if(!user){
+        res.status(401).json({ 
+            status:"Failed",
+            message : "Unauthorized user"
+        })
+
+    }
+
+    res.status(200).json({
+        status:"Success",
+        message : "User Information Found",
+        user : {
+            username : user.username,
+            email : user.email
+        }
+    })
+}
+ 
+
+module.exports = { registeruserController, loginUserController, logoutuserController, getMeController }
