@@ -1,31 +1,46 @@
 import "../auth.form.scss"
-function Login() {
 
-    async function handleLogin(e){
+function Login() {
+    async function handleLogin(e) {
         e.preventDefault()
         console.log("hey setting login")
     }
+
     return (
-        <>
-            <div className="form-container ">
+        <main className="auth-page">
+            <section className="form-container" aria-label="Login">
                 <h1>Login</h1>
 
                 <div className="input-grp">
-
                     <form onSubmit={handleLogin}>
-                        <label htmlFor="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="Enter your Email" ></input>
-                        <label htmlFor="password">Password</label>
-                        <input type="password" id="password" name="email" placeholder="Enter your Password" ></input>
-                        <button type="submit" id="submit" className="">Submit</button>
+                        <div className="field ">
+                            <label htmlFor="email" >Email</label>
+                            <input
+                                type="email"
+                                className="bg-red-500 rounded-sm"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your Email"
+                                required
+                            />
+                        </div>
 
+                        <div className="field">
+                            <label htmlFor="password">Password</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your Password"
+                                required
+                            />
+                        </div>
+
+                        <button type="submit" id="submit">Submit</button>
                     </form>
-
                 </div>
-
-            </div>
-
-        </>
+            </section>
+        </main>
     )
 }
 
