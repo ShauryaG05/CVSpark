@@ -18,6 +18,9 @@ const userScheme = new mongoose.Schema({
         type: String,
         required: true,
 
+    },
+    target_role : {
+        type: String
     }
 })
 
