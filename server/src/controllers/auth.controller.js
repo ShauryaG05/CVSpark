@@ -14,7 +14,7 @@ const mongoose = require("mongoose")
 
 async function registeruserController(req, res) {
 
-    const { username, email, password } = req.body
+    const { username, email, password, target_role } = req.body
 
     if (!username || !email || !password) {
         return res.status(400).json({
@@ -25,23 +25,24 @@ async function registeruserController(req, res) {
     const isUserAlreadyExist = await userModel.findOne({ $or: [{ username }, { email }] })
 
     if (isUserAlreadyExist) {
-        if (isUserAlreadyExist.username) {
+        if (isUserAlreadyExist.username === username) {
             return res.status(400).json({
-                status: "failed",
+                status: "Failed",
                 message: "Username already taken"
             })
         }
         return res.status(400).json({
             status: "Failed",
-            message: "Account already exists with this email address or username"
+            message: "Account already exists with this email address"
         })
     }
     const hashed_password = await bcrypt.hash(password, 10)
-    
+
     const user = await userModel.create({
         username,
         email,
-        password: hashed_password
+        password: hashed_password,
+        target_role
     })
 
     // created the user 
@@ -52,8 +53,14 @@ async function registeruserController(req, res) {
 
     return res.cookie("token", token)
         .status(201).json({
-            status: "Successfull",
-            message: "User Created Successfully"
+            status: "success",
+            message: "User Created Successfully",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+
+            }
         })
 }
 
@@ -65,6 +72,13 @@ async function registeruserController(req, res) {
 async function loginUserController(req, res) {
 
     const { email, password } = req.body
+
+    if (!email || !password) {
+        return res.status(400).json({
+            status: "failed",
+            message: "please provide email and password"
+        })
+    }
 
     const user = await userModel.findOne({ email })
 
@@ -78,7 +92,7 @@ async function loginUserController(req, res) {
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
     if (!isPasswordValid) {
-        res.status(400).json({
+        return res.status(400).json({
             status: "failed",
             message: "Invalid Incredentials"
         })
@@ -88,23 +102,29 @@ async function loginUserController(req, res) {
 
     const token = jwt.sign({ id: user._id, username: user.username }, process.env.JWT_SECRET, { expiresIn: "1d" })
 
-    return res.cookie("token",token).status(200).json({
-        status : "successful",
-        message : "User Logged in" 
+    return res.cookie("token", token).status(200).json({
+        status: "successful",
+        message: "User Logged in",
+        user: {
+            id: user._id,
+            username: user.username,
+            email: user.email,
+
+        }
     })
 }
 
-async function logoutuserController(){
+async function logoutuserController(req, res) {
 
-    const { token } = req.cookie.token 
+    const token = req.cookies?.token
 
-    if(token){
+    if (token) {
         await blacklistTokenModel.create({ token })
     }
 
-    res.clearCookie("token").status(200).json({
+    return res.clearCookie("token").status(200).json({
         status: "success",
-        message:"user logged out successfully"
+        message: "user logged out successfully"
     })
 }
 
@@ -115,27 +135,27 @@ async function logoutuserController(){
  * @access private
  */
 
-async function getMeController(req,res){
+async function getMeController(req, res) {
 
     const user = await userModel.findById(req.user.id)
 
-    if(!user){
-        res.status(401).json({ 
-            status:"Failed",
-            message : "Unauthorized user"
+    if (!user) {
+        return res.status(401).json({
+            status: "Failed",
+            message: "Unauthorized user"
         })
 
     }
 
-    res.status(200).json({
-        status:"Success",
-        message : "User Information Found",
-        user : {
-            username : user.username,
-            email : user.email
+    return res.status(200).json({
+        status: "Success",
+        message: "User Information Found",
+        user: {
+            username: user.username,
+            email: user.email
         }
     })
 }
- 
+
 
 module.exports = { registeruserController, loginUserController, logoutuserController, getMeController }
