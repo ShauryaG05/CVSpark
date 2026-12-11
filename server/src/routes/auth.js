@@ -34,6 +34,6 @@ route.get("/logout",authController.logoutuserController)
  * @access private
  */
 
-route.get("/getme",authController,authController)
+route.get("/getme",authUser,authController.getMeController)
 
 module.exports = route;
